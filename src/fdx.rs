@@ -130,9 +130,17 @@ pub fn capability_document() -> Value {
 /// `GET /fdx/v6/accounts` - the seeded FDX accounts list (DATA-6).
 #[utoipa::path(get, path = "/fdx/v6/accounts", tag = "fdx",
     responses((status = 200, description = "The seeded accounts list")))]
-pub async fn list_accounts(State(state): State<AppState>) -> Json<Value> {
+pub async fn list_accounts(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     let _ = record_simulated(&state, "fdx-provider", json!({ "path": "/fdx/v6/accounts" }), accounts_document(), "served").await;
-    Json(accounts_document())
+    Ok(Json(accounts_document()))
 }
 
 /// `GET /fdx/v6/accounts/{id}` - one seeded FDX account (DATA-6).
@@ -141,8 +149,14 @@ pub async fn list_accounts(State(state): State<AppState>) -> Json<Value> {
     responses((status = 200, description = "The seeded account")))]
 pub async fn get_account(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     if id != SEEDED_ACCOUNT_ID {
         return Err((StatusCode::NOT_FOUND, format!("account {id} not found")));
     }
@@ -157,8 +171,14 @@ pub async fn get_account(
     responses((status = 200, description = "The seeded transactions list")))]
 pub async fn get_transactions(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     if id != SEEDED_ACCOUNT_ID {
         return Err((StatusCode::NOT_FOUND, format!("account {id} not found")));
     }
@@ -174,8 +194,14 @@ pub async fn get_transactions(
     responses((status = 200, description = "The seeded payment networks")))]
 pub async fn get_payment_networks(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     if id != SEEDED_ACCOUNT_ID {
         return Err((StatusCode::NOT_FOUND, format!("account {id} not found")));
     }
@@ -187,9 +213,17 @@ pub async fn get_payment_networks(
 /// `GET /fdx/v6/customers` - the seeded FDX customers list (DATA-6).
 #[utoipa::path(get, path = "/fdx/v6/customers", tag = "fdx",
     responses((status = 200, description = "The seeded customers list")))]
-pub async fn list_customers(State(state): State<AppState>) -> Json<Value> {
+pub async fn list_customers(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     let _ = record_simulated(&state, "fdx-provider", json!({ "path": "/fdx/v6/customers" }), customers_document(), "served").await;
-    Json(customers_document())
+    Ok(Json(customers_document()))
 }
 
 /// `GET /fdx/v6/consents/{id}` - consent introspection (DATA-6).
@@ -198,11 +232,17 @@ pub async fn list_customers(State(state): State<AppState>) -> Json<Value> {
     responses((status = 200, description = "The consent introspection")))]
 pub async fn get_consent(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
-) -> Json<Value> {
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     let doc = consent_document(&id);
     let _ = record_simulated(&state, "fdx-provider", json!({ "consent_id": id }), doc.clone(), "served").await;
-    Json(doc)
+    Ok(Json(doc))
 }
 
 /// `PUT /fdx/v6/consents/{id}/revocation` - consent revocation (DATA-6).
@@ -211,16 +251,22 @@ pub async fn get_consent(
     responses((status = 200, description = "The consent was revoked")))]
 pub async fn revoke_consent(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
     Json(req): Json<Value>,
-) -> Json<Value> {
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
     let doc = json!({
         "consentId": id,
         "status": "REVOKED",
         "reason": req.get("reason").and_then(|v| v.as_str()).unwrap_or("USER_ACTION"),
     });
     let _ = record_simulated(&state, "fdx-provider", req, doc.clone(), "revoked").await;
-    Json(doc)
+    Ok(Json(doc))
 }
 
 /// `POST /fdx/v6/transfers` - initiate a money movement (DATA-6).
@@ -271,18 +317,34 @@ pub async fn create_transfer(
 /// `GET /fdx/v6/capability` - the capability announcement (DATA-6).
 #[utoipa::path(get, path = "/fdx/v6/capability", tag = "fdx",
     responses((status = 200, description = "The capability announcement")))]
-pub async fn capability() -> Json<Value> {
-    Json(capability_document())
+pub async fn capability(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
+    Ok(Json(capability_document()))
 }
 
 /// `GET /fdx/v6/availability` - the availability status (DATA-6).
 #[utoipa::path(get, path = "/fdx/v6/availability", tag = "fdx",
     responses((status = 200, description = "The availability status")))]
-pub async fn availability() -> Json<Value> {
-    Json(json!({
+pub async fn availability(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "fdx-provider").await
+    {
+        return Err((status, msg));
+    }
+    Ok(Json(json!({
         "status": "available",
         "description": "the simulator is available",
-    }))
+    })))
 }
 
 #[cfg(test)]
