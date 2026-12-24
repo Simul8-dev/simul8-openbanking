@@ -1,0 +1,236 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Simul8:Openbanking",
+    "description": "Simul8:Openbanking - the open-finance data recipient provider simulator",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/fdx/v6/accounts": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/accounts` - the seeded FDX accounts list (DATA-6).",
+        "operationId": "list_accounts",
+        "responses": {
+          "200": {
+            "description": "The seeded accounts list"
+          }
+        }
+      }
+    },
+    "/fdx/v6/accounts/{id}": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/accounts/{id}` - one seeded FDX account (DATA-6).",
+        "operationId": "get_account",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The account id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seeded account"
+          }
+        }
+      }
+    },
+    "/fdx/v6/accounts/{id}/payment-networks": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/accounts/{id}/payment-networks` - the seeded payment networks\n(DATA-6).",
+        "operationId": "get_payment_networks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The account id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seeded payment networks"
+          }
+        }
+      }
+    },
+    "/fdx/v6/accounts/{id}/transactions": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/accounts/{id}/transactions` - the seeded transactions (DATA-6).",
+        "operationId": "get_transactions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The account id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seeded transactions list"
+          }
+        }
+      }
+    },
+    "/fdx/v6/availability": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/availability` - the availability status (DATA-6).",
+        "operationId": "availability",
+        "responses": {
+          "200": {
+            "description": "The availability status"
+          }
+        }
+      }
+    },
+    "/fdx/v6/capability": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/capability` - the capability announcement (DATA-6).",
+        "operationId": "capability",
+        "responses": {
+          "200": {
+            "description": "The capability announcement"
+          }
+        }
+      }
+    },
+    "/fdx/v6/consents/{id}": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/consents/{id}` - consent introspection (DATA-6).",
+        "operationId": "get_consent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The consent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The consent introspection"
+          }
+        }
+      }
+    },
+    "/fdx/v6/consents/{id}/revocation": {
+      "put": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`PUT /fdx/v6/consents/{id}/revocation` - consent revocation (DATA-6).",
+        "operationId": "revoke_consent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The consent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The consent was revoked"
+          }
+        }
+      }
+    },
+    "/fdx/v6/customers": {
+      "get": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`GET /fdx/v6/customers` - the seeded FDX customers list (DATA-6).",
+        "operationId": "list_customers",
+        "responses": {
+          "200": {
+            "description": "The seeded customers list"
+          }
+        }
+      }
+    },
+    "/fdx/v6/transfers": {
+      "post": {
+        "tags": [
+          "fdx"
+        ],
+        "summary": "`POST /fdx/v6/transfers` - initiate a money movement (DATA-6).",
+        "description": "The seeded provider accepts the transfer and answers a transfer id. A scene\ncan reject it.\n\n# Errors\nReturns 422 when the scene is unknown.",
+        "operationId": "create_transfer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The transfer answer"
+          },
+          "422": {
+            "description": "Unknown scene"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "`GET /v1/health` - liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        }
+      }
+    }
+  },
+  "components": {}
+}
